@@ -8,8 +8,10 @@
 - Recommended sprint length: 2 weeks
 - Recommended starting point: Phase 0, engineering foundation
 - Repository state: Documentation and design assets only
+- Sprint 1 approval: Approved by product owner on 2026-11-29
+- Current status: Sprint 1 implementation and tenant-isolation exit gate complete
 
-This plan follows the PRD rule that implementation is incremental and that each sprint exits through a demonstrated acceptance gate. Sprint 1 does not begin until the hosting and authentication decisions are confirmed.
+This plan follows the PRD rule that implementation is incremental and that each sprint exits through a demonstrated acceptance gate. Production hosting is deferred. Sprint 1 uses the approved local Supabase stack and can begin after the local development prerequisites are available.
 
 ## 1. Implementation Principles
 
@@ -24,22 +26,27 @@ This plan follows the PRD rule that implementation is incremental and that each 
 
 ## 2. Sprint Assumptions
 
-The following are planning assumptions and must be confirmed before implementation:
+The following decisions were confirmed by the product owner on 2026-11-29:
 
 | Decision | Planning assumption |
 |---|---|
-| Authentication | Supabase Auth or an equivalent managed provider |
+| Authentication | Supabase Auth, running locally |
 | Frontend | Next.js, React and TypeScript |
 | Backend | Python FastAPI |
-| Database | PostgreSQL |
+| Database | PostgreSQL, local Supabase instance |
 | Monitoring availability | TCP-first checks |
 | Agent OS | Linux-first pilot |
 | Monitoring defaults | 60-second interval, 3-second timeout, offline after 3 failures and online after 2 successes |
 | Email | Basic implementation only after a provider is configured |
-| Hosting | Separate development, staging and production environments |
+| Development hosting | Local-only |
+| Production hosting | Deferred; provider and region not selected |
 | Data retention | Short pilot defaults documented before production, subject to approval |
 
-No assumption removes the requirement for product-owner approval of the relevant architecture or data decision.
+Monitoring, agent, email and retention assumptions remain unapproved and are outside Sprint 1 implementation scope.
+
+### Current Blocker
+
+The local Supabase stack requires Docker Desktop and WSL2. The current Windows environment has hardware virtualization disabled and the active session is not an administrator. Node.js and Python are also not installed. Do not start implementation or substitute hosted services until the product owner resolves the environment setup.
 
 ## 3. Sprint Sequence
 

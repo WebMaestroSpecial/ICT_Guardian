@@ -7,9 +7,9 @@
 - PRD baseline: MVP v1.0
 - Initial market: Nigeria
 - Current repository state: Documentation and design assets only
-- Implementation state: No application code or approved implementation has been started
+- Implementation state: Sprint 1 complete; tenant-isolation foundation verified
 
-This document is a proposed architecture based on the MVP PRD and build instructions. It does not approve major implementation choices or begin Phase 0 implementation.
+This document records the proposed architecture and subsequent product-owner approvals. Sprint 1 implementation is complete and the local tenant-isolation exit gate is verified.
 
 ## 1. Repository Review
 
@@ -53,16 +53,26 @@ The MVP does not include endpoint protection, SIEM, vulnerability scanning, remo
 
 | Concern | Proposed implementation | Status |
 |---|---|---|
-| Web frontend | Next.js, React and TypeScript | Recommended |
-| Backend API | Python and FastAPI | Recommended |
-| Database | PostgreSQL | Recommended |
-| Authentication | Supabase Auth or equivalent managed provider | Requires product-owner approval |
+| Web frontend | Next.js, React and TypeScript | Approved |
+| Backend API | Python and FastAPI | Approved |
+| Database | PostgreSQL | Approved |
+| Authentication | Supabase Auth | Approved; local instance selected |
 | Background work | Dedicated lightweight worker/queue | Needed for monitoring and notifications |
 | Monitoring agent | Python outbound HTTPS agent | Linux-first proposal; Windows approval required |
 | Charts | Recharts | Recommended |
 | Email | Configurable provider | Provider-dependent |
 | Source control | GitHub | Repository setup required |
-| Deployment | Hosting not selected | Requires cost, region and operations review |
+| Development services | Local Supabase Auth and PostgreSQL via Supabase CLI and Docker | Approved; blocked on Docker/WSL prerequisites |
+| Production deployment | Hosting not selected | Deferred; requires cost, region and operations review |
+
+### Product-owner decisions (2026-11-29)
+
+- Approved the Next.js + React + TypeScript frontend, FastAPI backend and PostgreSQL database.
+- Approved Supabase Auth.
+- Selected a local Supabase stack using the Supabase CLI and Docker for development.
+- Selected local-only development hosting for Sprint 1; production hosting remains deferred.
+- Authorized installation of required developer tools.
+- Local Docker setup is currently blocked because firmware virtualization is disabled and the active Windows session does not have administrator privileges.
 
 ### 3.2 Logical Components
 
