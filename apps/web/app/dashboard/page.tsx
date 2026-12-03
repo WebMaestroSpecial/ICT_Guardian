@@ -343,10 +343,15 @@ export default function DashboardPage() {
   }
 
   return (
-    <main style={{ maxWidth: 960, margin: "40px auto", padding: 24 }}>
-      <h1>{organisationName || "Organisation"} dashboard</h1>
-      <p>{message}</p>
-      <button type="button" onClick={signOut}>Sign out</button>
+    <main className="dashboard-page">
+      <header className="dashboard-header">
+        <div>
+          <p className="eyebrow">ICT Guardian</p>
+          <h1>{organisationName || "Organisation"} dashboard</h1>
+          <p className="dashboard-status">{message}</p>
+        </div>
+        <button className="secondary-button" type="button" onClick={signOut}>Sign out</button>
+      </header>
 
       {organisationId && (
         <>
