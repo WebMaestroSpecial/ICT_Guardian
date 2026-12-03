@@ -177,3 +177,193 @@ This document records material product, architecture, scope and implementation d
 ### What is the next recommended step?
 
 - Run the local web/API services, create synthetic Organisation A and Organisation B users/memberships, and demonstrate the tenant-isolation exit gate.
+
+## 2026-12-01 - Sprint 3-8 MVP Implementation Continuation
+
+### What changed?
+
+- Verified and tightened the existing Sprint 3-8 dashboard, availability, agent, alert and ticket implementation.
+- Added dashboard refresh behavior after data mutations.
+- Added organisation-admin ticket assignment and ticket status controls.
+- Allowed assigned technicians to update an assigned ticket, while retaining organisation-admin-only assignment.
+
+### Why was it changed?
+
+- The MVP implementation already contained most Sprint 3-8 routes and models, but the dashboard did not refresh immediately after mutations and the ticket API prevented assigned technicians from updating their own tickets.
+- The continuation work closes these integration gaps and makes the existing sprint implementation usable end-to-end.
+
+### What files, components, pages, APIs, tables, assets or flows were affected?
+
+- Updated `apps/api/app/tickets.py`.
+- Updated `apps/web/app/dashboard/page.tsx`.
+- Updated `apps/api/tests/test_sprints3_to8.py`.
+- Existing Sprint 3-8 migrations, API modules and synthetic tests remain in place.
+
+### What was introduced?
+
+- Ticket update permission checks that distinguish organisation admins from assigned technicians.
+- Dashboard state refresh after device, member, settings, alert and ticket mutations.
+- Ticket assignee and status controls in the organisation dashboard.
+
+### What broke or is blocked?
+
+- Manual local Supabase/browser exit gates remain dependent on Docker availability and synthetic organisation/user data.
+- Sprint 8 production backup, restore, HTTPS, deployment and monitoring gates remain operationally deferred.
+
+### What was fixed before moving forward?
+
+- Prevented unassigned or cross-tenant ticket updates from being incorrectly treated as permitted technician mutations.
+- Added focused ticket update model coverage.
+
+### Assumptions clarified or removed
+
+- Organisation owners/admins manage ticket assignment.
+- Assigned operators (technicians) may update status on tickets assigned to them.
+- Other organisation members can comment and read tickets, subject to tenant membership.
+
+### Technical debt and future refactors
+
+- Add complete ticket comment controls and a dedicated ticket detail experience.
+- Add agent enrolment and telemetry controls to the dashboard.
+- Rehearse local database migration and browser acceptance gates with synthetic users.
+
+### Verification performed and next recommended step
+
+- API and web test/build/lint suites must be rerun after the continuation changes.
+- Complete focused API integration tests for technician assignment/status behavior.
+- Run the local Supabase and browser end-to-end acceptance scenario, then document any remaining production-pilot blockers.
+
+## 2026-11-30 - Sprint 2 Organisation and Device Foundation
+
+### What changed?
+
+- Added organisation timezone settings and organisation-scoped membership management for existing Supabase users.
+- Added owner/admin mutation controls and operator/viewer read-only behavior.
+- Added organisation-scoped device create, list, detail, edit, archive and search/filter APIs and dashboard flows.
+- Added the Sprint 2 PostgreSQL migration for timezone and device data, uniqueness constraints and member RLS.
+
+### Why was it changed?
+
+- The Sprint 2 exit gate requires organisation Admins to manage members and devices safely, with cross-tenant denial and auditable changes.
+- Invitation delivery remains deferred because provider and invitation rules are not approved.
+
+### What files, components, pages, APIs, tables, assets or flows were affected?
+
+- Updated `apps/api/app/organisations.py` and `apps/api/app/main.py`.
+- Added `apps/api/app/devices.py`.
+- Updated `apps/web/app/dashboard/page.tsx` and web auth tests.
+- Added `apps/api/tests/test_sprint2.py`.
+- Added `supabase/migrations/202611300002_sprint2_organisation_devices.sql`.
+- Updated setup documentation in `README.md`.
+
+### What was introduced?
+
+- Organisation timezone settings and membership role/deactivation workflows.
+- Owner-only assignment or modification of owner memberships.
+- Device required-field and IP validation, organisation-scoped identity uniqueness and archive instead of hard-delete behavior.
+- Audit entries for organisation settings, membership, device and archive changes.
+
+### What broke or is blocked?
+
+- The Sprint 2 implementation is local-only and requires the local Supabase database.
+- The build-time and manual-browser exit gate may require synthetic users and memberships in the local Supabase instance.
+- Member invitation delivery is not implemented.
+
+### What was fixed before moving forward?
+
+- Corrected the dashboard member-role control type narrowing that prevented the production Next.js build.
+- Corrected the add-member API response to return an actual boolean active value.
+- Extended Sprint 2 focused tests for blank required device update fields.
+
+### Assumptions clarified or removed
+
+- Membership invitations are out of scope until provider and invitation behavior are approved.
+- The existing Supabase Auth user UUID is used to add a member in this foundation sprint.
+- Device archive is reversible only through active-list inclusion semantics; no unarchive operation is included in Sprint 2.
+
+### Technical debt and future refactors
+
+- Add direct end-to-end browser coverage for organisation settings, members and devices.
+- Add unarchive support if it becomes operationally required.
+- Audit writes and mutations should be made in a shared transaction for stronger consistency.
+- Member list and role controls need final empty/error/loading UX review in Sprint 3.
+
+### Verification performed and next recommended step
+
+- Sprint 2 API tests and web tests pass.
+- Web lint passes.
+- Apply or reset the Sprint 2 migration, start the API and web applications, and demonstrate create/archive device and cross-tenant denial.
+
+## 2026-11-30 - Sprints 3 through 8 MVP Implementation
+
+### What changed?
+
+- Added organisation dashboard summary counts for devices, alerts and open tickets.
+- Added TCP availability checks with three-failure offline and two-success online thresholds.
+- Added one-time agent enrolment credentials, credential revocation, heartbeat and bounded telemetry.
+- Added deduplicated offline alerts with acknowledge and resolve transitions.
+- Added organisation-scoped ticket creation, assignment, status transitions and comments.
+- Added organisation audit-log read API, API rate limiting and security response headers.
+- Added pilot deployment, rollback, backup, agent and monitoring operations guidance.
+
+### Why was it changed?
+
+- The user requested continuation through the final planned sprint.
+- The implemented slices preserve the Sprint 1 tenant-isolation model and extend it across every MVP
+  tenant-owned workflow.
+
+### What was introduced?
+
+- Availability, telemetry, agent, alert, notification, ticket and comment database models.
+- Organisation-scoped APIs for dashboard, monitoring, agents, alerts and tickets.
+- SHA-256-only persistence for agent credentials.
+- Recovered-target alert resolution and deduplicated offline alert updates.
+- Organisation audit API limited to active organisation membership.
+
+### What broke or is blocked?
+
+- Docker Desktop and the local database daemon are unavailable in the current environment, so the
+  new migration and database-backed integration flows cannot be applied or exercised here.
+- Email notification delivery is not enabled because no provider was approved or configured.
+- Full monitoring scheduling and outbound agent deployment remain operational integrations rather
+  than always-running local workers.
+- Production hosting, HTTPS termination, backups and restore infrastructure remain deferred.
+
+### What was fixed before moving forward?
+
+- Added bounded telemetry validation and organisation-scoped credential lookup.
+- Added explicit active membership and mutation-role checks to organisation APIs.
+- Added security headers and a basic per-client request limiter.
+- Added focused model and credential tests.
+
+### Assumptions clarified or removed
+
+- The availability worker calls only a registered IP address and port 443.
+- Alert deduplication is keyed by organisation and device-offline identity.
+- Tickets are assigned only to active owner, admin or operator members.
+- The MVP uses no remote commands, SMS, WhatsApp, billing or advanced monitoring features.
+- Agent credentials are displayed only at enrolment and thereafter represented only by a hash.
+
+### Technical debt and future work
+
+- Replace the process-local rate limiter with a shared gateway or cache in hosted deployment.
+- Make alert and monitoring state changes atomic where database consistency is critical.
+- Schedule availability checks through a durable dedicated worker.
+- Add complete browser tests for dashboard, alert, ticket and agent journeys.
+- Configure a notification provider and notification delivery retry.
+- Add persistent migration/restore automation and production health alerting.
+
+### Verification performed
+
+- API unit tests cover Sprint 3-6 request models, credential hashing and bounded telemetry.
+- Web tests, lint and production build must pass after the next verification run.
+- Docker Desktop and local Supabase are now running.
+- The Sprint 3-8 migration applied successfully through `supabase db reset`.
+- Live synthetic verification passed for Organisation A dashboard, cross-tenant 404 denial,
+  agent heartbeat/telemetry, the three-failure offline transition, ticket resolution and
+  viewer mutation denial.
+
+### Next recommended step
+
+- Configure a notification provider if operational email is required.
+- Rehearse HTTPS, backup/restore and production rollback outside the local environment.

@@ -44,3 +44,29 @@ npx supabase stop
 ```
 
 Rollback must be reviewed and executed only after preserving any pilot data. The Sprint 1 migration creates organisation, membership and audit tables and revokes ordinary write access.
+
+## Sprint 2 organisation and device management
+
+Apply the Sprint 2 migration with `npx supabase db reset`.
+
+Sprint 2 provides organisation timezone settings, organisation-scoped membership management for existing Supabase users, and device registration/archive workflows. Invitation delivery is not enabled because provider and invitation rules remain unapproved.
+
+Organisation owners and admins can manage settings, memberships and devices. Operators and viewers can read organisation data but cannot perform mutations. Device identities are unique within an organisation by hostname, serial number or asset tag.
+
+## Sprint 3-8 MVP implementation
+
+The extended MVP migration adds persisted availability checks, agent enrolments, telemetry, alerts,
+notification records, tickets and comments.
+
+API groups:
+
+- `/api/organisations/{organisation_id}/dashboard`
+- `/api/organisations/{organisation_id}/devices/{device_id}/check`
+- `/api/organisations/{organisation_id}/agents/*`
+- `/api/organisations/{organisation_id}/alerts/*`
+- `/api/organisations/{organisation_id}/tickets/*`
+- `/api/organisations/{organisation_id}/audit`
+
+Agent credentials are generated once and only a SHA-256 credential hash is persisted. The agent
+credential header is `X-Agent-Credential`. Heartbeats and telemetry require a valid, unrevoked
+credential. The API bounds telemetry payloads and applies a basic per-client request limit.

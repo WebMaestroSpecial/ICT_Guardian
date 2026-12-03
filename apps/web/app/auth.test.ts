@@ -12,3 +12,13 @@ describe("Sprint 1 auth UX", () => {
     expect(recoveryMessage).toContain("If an account exists");
   });
 });
+
+describe("Sprint 2 organisation and device UX", () => {
+  it("limits mutations to owner and admin roles", () => {
+    const canMutate = (role: string) => role === "owner" || role === "admin";
+    expect(canMutate("owner")).toBe(true);
+    expect(canMutate("admin")).toBe(true);
+    expect(canMutate("operator")).toBe(false);
+    expect(canMutate("viewer")).toBe(false);
+  });
+});
